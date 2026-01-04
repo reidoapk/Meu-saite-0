@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REI DO APK | O Reino</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --gold: #ffcc00;
+            --netflix-red: #e50914;
+            --dark-bg: #050505;
+            --glass: rgba(0, 0, 0, 0.8);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Arial', sans-serif; }
+        body { background-color: var(--dark-bg); color: white; overflow-x: hidden; }
+
+        /* Fundo Fixo do Rei */
+        .king-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9)), 
+                        url('https://img.freepik.com/fotos-premium/um-rei-sentado-em-um-trono-com-uma-coroa-na-cabeca_861131-29.jpg') no-repeat center center/cover;
+            z-index: -2; transition: 1s;
+        }
+
+        /* --- TELA INICIAL: ROLETA E QUIZ --- */
+        #gate-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--dark-bg); z-index: 100; display: flex;
+            flex-direction: column; align-items: center; justify-content: center; text-align: center;
+        }
+
+        .wheel-container {
+            width: 300px; height: 300px; border: 10px solid var(--gold);
+            border-radius: 50%; position: relative; margin-bottom: 20px;
+            background: conic-gradient(var(--gold) 0% 25%, #222 25% 50%, var(--gold) 50% 75%, #222 75% 100%);
+            transition: transform 3s cubic-bezier(0.1, 0, 0, 1);
+        }
+
+        .prize-alert { display: none; background: var(--gold); color: black; padding: 10px; border-radius: 5px; font-weight: bold; margin: 15px; }
+
+        /* --- O REINO (CONTEÚDO PRINCIPAL) --- */
+        #kingdom { display: none; padding-bottom: 100px; }
+        
+        header { padding: 30px; text-align: center; color: var(--gold); font-size: 2.5rem; font-weight: bold; letter-spacing: 5px; }
+
+        h2 { margin: 20px 4%; font-size: 1.4rem; color: #fff; border-left: 4px solid var(--gold); padding-left: 10px; }
+
+        /* Estilo Netflix */
+        .netflix-row {
+            display: flex; overflow-x: scroll; padding: 10px 4%; gap: 15px;
+            scrollbar-width: none;
+        }
+        .netflix-row::-webkit-scrollbar { display: none; }
+
+        .movie-card {
+            min-width: 180px; height: 260px; background: #222; border-radius: 5px;
+            cursor: pointer; transition: 0.3s; position: relative; overflow: hidden;
+            display: flex; align-items: flex-end; padding: 10px;
+        }
+        .movie-card:hover { transform: scale(1.1); z-index: 10; border: 2px solid var(--gold); }
+        .movie-card img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+
+        /* Categorias de Apps */
+        .app-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 20px; padding: 20px 4%;
+        }
+        .app-box {
+            background: var(--glass); border: 1px solid #333; padding: 20px;
+            border-radius: 10px; text-align: center; transition: 0.3s;
+        }
+        .app-box:hover { border-color: var(--gold); background: rgba(255,204,0,0.1); }
+        .app-box i { font-size: 2.5rem; color: var(--gold); margin-bottom: 10px; }
+
+        .btn {
+            background: var(--gold); color: #000; border: none; padding: 10px 20px;
+            border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="king-bg" id="bg"></div>
+
+    <!-- TELA DO PORTÃO (ROLETA E QUIZ) -->
+    <div id="gate-screen">
+        <h1 style="color: var(--gold); margin-bottom: 10px;">REI DO APK</h1>
+        <p>Gire para ganhar sua conta e entrar no reino!</p>
+        
+        <div class="wheel-container" id="wheel">
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 2rem;">🏆</div>
+        </div>
+
+        <button class="btn" id="spin-btn" onclick="spinWheel()">GIRAR ROLETA</button>
+
+        <div id="prize" class="prize-alert">PARABÉNS! VOCÊ GANHOU UMA CONTA STREAMING!</div>
+
+        <!-- Quiz de entrada -->
+        <div id="quiz-box" style="display:none; margin-top: 20px;">
+            <h3>Último desafio: O que significa APK?</h3>
+            <button class="btn" onclick="checkAnswer(false)">Android Play King</button>
+            <button class="btn" onclick="checkAnswer(true)">Android Package Kit</button>
+            <button class="btn" onclick="checkAnswer(false)">Apenas Para Kids</button>
+        </div>
+    </div>
+
+    <!-- O REINO DO APK -->
+    <div id="kingdom">
+        <header>REI DO APK</header>
+
+        <!-- CATEGORIA STREAMS (NETFLIX STYLE) -->
+        <h2><i class="fas fa-play-circle"></i> STREAMS - ASSISTA AGORA</h2>
+        <div class="netflix-row">
+            <div class="movie-card" onclick="playMovie('Filme 1')"><img src="https://via.placeholder.com/180x260/000/ffd700?text=Canais+TV"><span>Canais Online</span></div>
+            <div class="movie-card" onclick="playMovie('Filme 2')"><img src="https://via.placeholder.com/180x260/000/ffd700?text=Filmes+2024"><span>Lançamentos</span></div>
+            <div class="movie-card" onclick="playMovie('Filme 3')"><img src="https://via.placeholder.com/180x260/000/ffd700?text=Series+Play"><span>Séries VIP</span></div>
+            <div class="movie-card" onclick="playMovie('Filme 4')"><img src="https://via.placeholder.com/180x260/000/ffd700?text=Esportes"><span>Esportes HD</span></div>
+            <div class="movie-card" onclick="playMovie('Filme 5')"><img src="https://via.placeholder.com/180x260/000/ffd700?text=Infantil"><span>Kids</span></div>
+        </div>
+
+        <!-- CATEGORIA APLICATIVOS -->
+        <h2><i class="fas fa-th-large"></i> CATEGORIAS DE APPS</h2>
+        <div class="app-grid">
+            <div class="app-box"><i class="fas fa-gamepad"></i><p>Jogos Mod</p><button class="btn">Abrir</button></div>
+            <div class="app-box"><i class="fas fa-shield-alt"></i><p>VPN Pro</p><button class="btn">Abrir</button></div>
+            <div class="app-box"><i class="fas fa-tv"></i><p>Players M3U</p><button class="btn">Abrir</button></div>
+            <div class="app-box"><i class="fas fa-edit"></i><p>Editores</p><button class="btn">Abrir</button></div>
+            <div class="app-box"><i class="fas fa-music"></i><p>Música Pro</p><button class="btn">Abrir</button></div>
+            <div class="app-box"><i class="fas fa-plus-circle"></i><p>Outros</p><button class="btn">Abrir</button></div>
+        </div>
+    </div>
+
+    <script>
+        // Lógica da Roleta
+        function spinWheel() {
+            const wheel = document.getElementById('wheel');
+            const spinBtn = document.getElementById('spin-btn');
+            const deg = Math.floor(3000 + Math.random() * 3000); // Rotação aleatória
+            
+            wheel.style.transform = `rotate(${deg}deg)`;
+            spinBtn.disabled = true;
+            spinBtn.innerText = "Girando...";
+
+            setTimeout(() => {
+                document.getElementById('prize').style.display = 'block';
+                document.getElementById('quiz-box').style.display = 'block';
+            }, 3000);
+        }
+
+        // Lógica do Quiz
+        function checkAnswer(correct) {
+            if(correct) {
+                alert("Resposta Correta! Seja bem-vindo ao Reino!");
+                document.getElementById('gate-screen').style.display = 'none';
+                document.getElementById('kingdom').style.display = 'block';
+                document.getElementById('bg').style.transform = "scale(1)";
+            } else {
+                alert("Resposta incorreta! O rei não permite sua entrada.");
+                location.reload();
+            }
+        }
+
+        // Lógica de Streaming
+        function playMovie(title) {
+            alert("Iniciando Player para: " + title + "\nPrepare a pipoca, Majestade!");
+            // Aqui você pode redirecionar para um player M3U ou link de vídeo
+        }
+    </script>
+</body>
+</html>
